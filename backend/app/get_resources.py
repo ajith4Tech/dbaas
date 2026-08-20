@@ -20,6 +20,7 @@ def list_services(namespace: str):
     services = v1.list_namespaced_service(namespace=namespace, watch=False)
     return [service.metadata.name for service in services.items]
 
+
 if __name__ == "__main__":
     print("Namespaces:", list_namespaces())
     for ns in list_namespaces():
