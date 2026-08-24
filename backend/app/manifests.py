@@ -1,9 +1,14 @@
 from kubernetes import client
-from kubernetes.client.exceptions import ApiException
 import json
+
+from logging_config import get_logger
+
+logger = get_logger(__name__)
+
 
 def build_namespace(user_id: str):
     namespace_name = f"user-{user_id}"
+    logger.debug("Building namespace %s", namespace_name)
     namespace = client.V1Namespace(
         metadata=client.V1ObjectMeta(name=namespace_name)
     )
@@ -12,6 +17,7 @@ def build_namespace(user_id: str):
 
 def build_secret(user_id: str, secret_data: dict):
     secret_name = f"user-{user_id}-secret"
+    logger.debug("Building secret %s keys=%s", secret_name, sorted(secret_data.keys()))
     secret = client.V1Secret(
         metadata=client.V1ObjectMeta(name=secret_name),
         string_data=secret_data,
@@ -21,6 +27,7 @@ def build_secret(user_id: str, secret_data: dict):
 
 def build_pvc(user_id: str, storage_size: str):
     pvc_name = f"user-{user_id}-pvc"
+    logger.debug("Building PVC %s size=%s storage_class=local-path", pvc_name, storage_size)
     pvc = client.V1PersistentVolumeClaim(
         metadata=client.V1ObjectMeta(name=pvc_name),
         spec=client.V1PersistentVolumeClaimSpec(
@@ -35,6 +42,7 @@ def build_pvc(user_id: str, storage_size: str):
 
 def build_deployment(user_id: str, pg_version: str):
     deployment_name = f"user-{user_id}-deployment"
+    logger.debug("Building deployment %s postgres=%s", deployment_name, pg_version)
     deployment = client.V1Deployment(
         metadata=client.V1ObjectMeta(name=deployment_name),
         spec=client.V1DeploymentSpec(
@@ -119,6 +127,7 @@ def build_deployment(user_id: str, pg_version: str):
 
 def build_service(user_id: str):
     service_name = f"user-{user_id}-service"
+    logger.debug("Building service %s", service_name)
     service = client.V1Service(
         metadata=client.V1ObjectMeta(name=service_name),
         spec=client.V1ServiceSpec(
@@ -181,6 +190,7 @@ def build_pgadmin_secret(
 
 def build_pgadmin_deployment(user_id: str):
     deployment_name = f"user-{user_id}-pgadmin-deployment"
+    logger.debug("Building pgAdmin deployment %s", deployment_name)
     configmap_name = f"user-{user_id}-pgadmin-config"
     secret_name = f"user-{user_id}-pgadmin-secret"
     
@@ -278,6 +288,7 @@ def build_pgadmin_service(user_id: str):
 
 def build_pgadmin_pvc(user_id: str, storage_size: str):
     pvc_name = f"user-{user_id}-pgadmin-pvc"
+    logger.debug("Building pgAdmin PVC %s size=%s", pvc_name, storage_size)
     
     pvc = client.V1PersistentVolumeClaim(
         metadata = client.V1ObjectMeta(name=pvc_name),
@@ -293,6 +304,7 @@ def build_pgadmin_pvc(user_id: str, storage_size: str):
 
 def build_pgadmin_ingress(user_id: str):
     ingress_name = f"user-{user_id}-pgadmin-ingress"
+    logger.debug("Building pgAdmin ingress %s path=/pgadmin/%s", ingress_name, user_id)
     service_name = f"user-{user_id}-pgadmin-service"
     namespace_name = f"user-{user_id}"
     middleware_name = f"user-{user_id}-pgadmin-strip"
