@@ -5,6 +5,13 @@ from logging_config import get_logger
 
 logger = get_logger(__name__)
 
+def build_service_account(user_id: str):
+    service_account_name = f"user-{user_id}-service-account"
+    logger.debug("Building service account %s", service_account_name)
+    service_account = client.V1ServiceAccount(
+        metadata=client.V1ObjectMeta(name=service_account_name)
+    )
+    return service_account
 
 def build_namespace(user_id: str):
     namespace_name = f"user-{user_id}"
